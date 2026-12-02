@@ -1,41 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lab Experiments & PDFs</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; }
-    main { max-width: 680px; margin: 0 auto; padding: 40px 20px; }
-    h1 { font-size: 30px; margin: 0 0 8px; }
-    p { color: #a0aab8; }
-    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: #a0aab8; margin: 28px 0 12px; }
-    a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 18px; margin-bottom: 8px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; color: #e6edf3; text-decoration: none; }
-    a:hover, a:focus-visible { border-color: #58a6ff; color: #79c0ff; }
-    a span { color: #79c0ff; font-size: 13px; }
-    footer { color: #a0aab8; font-size: 13px; text-align: center; margin-top: 32px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Index of /</title>
+    <style>
+        body { background: #141414; color: white; font-family: "Times New Roman", serif; }
+        a { color: #8989ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        table { border-spacing: 2px; }
+        th, td { padding: 0 8px; }
+        td:last-child { text-align: right; }
+        hr { border: 0; border-top: 1px solid #aaa; }
+    </style>
 </head>
 <body>
-  <main>
-    <h1>Lab Experiments &amp; PDFs</h1>
-    <p>Select a document to open it in your browser.</p>
-    <h2>Subject PDFs</h2>
-    <a href="aec.pdf" target="_blank" rel="noopener">AEC <span>Open PDF ↗</span></a>
-    <a href="dcdv.pdf" target="_blank" rel="noopener">DCDV <span>Open PDF ↗</span></a>
-    <h2>NACE Experiments</h2>
-    <a href="exp1.pdf" target="_blank" rel="noopener">Experiment 1 <span>Open PDF ↗</span></a>
-    <a href="exp2.pdf" target="_blank" rel="noopener">Experiment 2 <span>Open PDF ↗</span></a>
-    <a href="exp3.pdf" target="_blank" rel="noopener">Experiment 3 <span>Open PDF ↗</span></a>
-    <a href="exp4.pdf" target="_blank" rel="noopener">Experiment 4 <span>Open PDF ↗</span></a>
-    <a href="exp5.pdf" target="_blank" rel="noopener">Experiment 5 <span>Open PDF ↗</span></a>
-    <a href="exp6.pdf" target="_blank" rel="noopener">Experiment 6 <span>Open PDF ↗</span></a>
-    <a href="exp7.pdf" target="_blank" rel="noopener">Experiment 7 <span>Open PDF ↗</span></a>
-    <a href="exp8.pdf" target="_blank" rel="noopener">Experiment 8 <span>Open PDF ↗</span></a>
-    <a href="exp9.pdf" target="_blank" rel="noopener">Experiment 9 <span>Open PDF ↗</span></a>
-    <a href="exp10.pdf" target="_blank" rel="noopener">Experiment 10 <span>Open PDF ↗</span></a>
-    <footer>12 documents · PDF Library</footer>
-  </main>
+    <h1 id="heading">Index of /</h1>
+    <hr>
+    <table>
+        <thead><tr><th>Name</th><th>Size</th></tr></thead>
+        <tbody id="files"></tbody>
+    </table>
+    <p id="status" role="status">Loading...</p>
+    <script>
+        const owner = "officialsukhad";
+        const repo = "exp";
+        const branch = "main";
+        const dir = new URLSearchParams(location.search).get("dir") || "";
+        const encodePath = path => path.split("/").map(encodeURIComponent).join("/");
+        const heading = "Index of /" + (dir ? dir + "/" : "");
+        document.title = heading;
+        document.getElementById("heading").textContent = heading;
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / 1024 ** 2).toFixed(1) + " MB";
+        }
+
+        function addRow(name, href, folder, size = 0) {
+            const row = document.getElementById("files").insertRow();
+            const cell = row.insertCell();
+            cell.append(document.createTextNode(folder ? "📁 " : "📄 "));
+            const link = document.createElement("a");
+            link.textContent = name;
+            link.href = href;
+            if (!folder) {
+                if (/\.pdf$/i.test(name)) {
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                } else {
+                    link.download = name;
+                }
+            }
+            cell.append(link);
+            row.insertCell().textContent = folder ? "" : formatSize(size);
+        }
+
+        async function loadFiles() {
+            const status = document.getElementById("status");
+            try {
+                const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodePath(dir)}?ref=${encodeURIComponent(branch)}`;
+                const response = await fetch(api);
+                if (!response.ok) throw new Error("GitHub returned HTTP " + response.status);
+                const items = await response.json();
+                if (!Array.isArray(items)) throw new Error("Not a directory");
+
+                if (dir) {
+                    const parent = dir.split("/").slice(0, -1).join("/");
+                    addRow("../", parent ? "?dir=" + encodeURIComponent(parent) : "./", true);
+                }
+
+                const hidden = ["index.html", "README.md", "LICENSE", "CNAME"];
+                const visible = items.filter(item =>
+                    !item.name.startsWith(".") && !hidden.includes(item.name) &&
+                    (item.type === "dir" || item.type === "file")
+                );
+                visible.sort((a, b) =>
+                    (a.type === "dir" ? 0 : 1) - (b.type === "dir" ? 0 : 1) ||
+                    a.name.localeCompare(b.name, undefined, { numeric: true })
+                );
+                for (const item of visible) {
+                    const folder = item.type === "dir";
+                    addRow(item.name + (folder ? "/" : ""),
+                        folder ? "?dir=" + encodeURIComponent(item.path) : "./" + encodePath(item.path),
+                        folder, item.size);
+                }
+                status.textContent = visible.length ? "" : "No files.";
+            } catch (error) {
+                status.textContent = "Unable to load files: " + error.message;
+            }
+        }
+        loadFiles();
+    </script>
 </body>
 </html>
