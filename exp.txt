@@ -1,0 +1,161 @@
+EXP1--
+import re
+def validate_password(password):
+    # Check if the password has at least 8 characters
+    if len(password) < 8:
+        return False
+    # Contains at least one uppercase letter
+    if not re.search(r'[A-Z]', password):
+        return False
+    # Contains at least one lowercase letter
+    if not re.search(r'[a-z]', password):
+        return False
+        
+    # Password contains at least one digit
+    if not re.search(r'\d', password):
+        return False
+
+    # Password contains at least one special character
+    if not re.search(r'[!@#$%.^&*().?\"{}<>]', password):
+        return False
+
+    # If all the conditions are met, the password is valid
+    return True
+
+
+password = input("Enter your password:")
+
+is_valid = validate_password(password)
+
+if is_valid:
+    print("Valid password.")
+else:
+    print("Password does not meet requirement.")
+    
+ 
+ Experiment 2: File and Document Security
+Aim
+To implement file ownership, password protection and encryption in Windows.
+Part A: Changing File/Folder Ownership
+Right-click file/folder → Properties.
+Select Security → Advanced.
+Under Owner, click Change.
+Select Advanced → Find Now.
+Choose the required user (e.g., Administrator).
+Click OK → Apply.
+Result: File/folder ownership is changed successfully.
+Part B: Password Protection
+A. MS Word
+Open and save a Word document.
+Go to File → Info → Protect Document.
+
+Experiment 3: Database Security Using Google Sheets
+Aim: To implement basic database security using Google Sheets.
+Objectives:
+Protect database information.
+Understand authentication and authorization.
+Control access using permissions.
+Protect rows, columns and sheets.
+Track changes using version history.
+Requirements:
+- Computer, Internet, Browser, Google Account and Google Sheets.
+Basic Security Concepts
+Authentication: Verifying user identity.
+
+
+EXP 4. 
+What is hping3.
+​A command-line network tool used to send custom TCP/IP packets and view target replies.
+​Supports TCP, UDP, ICMP, and RAW-IP protocols.
+​Handles packet fragmentation, custom packet sizes, and arbitrary data payloads.
+​Used for security auditing, network testing, and encapsulated file transfers.
+What all the hping3 tool can do:
+​1. Firewall testing
+​2. Advanced port scanning
+​3. Network testing
+​4. MTU discovery
+​5. Advanced traceroute (All protocols are supported)
+COMMAND-
+​1. hping3 --version — Displays the installed version of hping3.
+​2. hping3 -h — Displays the help menu and available options.
+​3. sudo hping3 --fast [www.facebook.com](https://www.facebook.com) — Sends packets in fast mode (10 packets per second).
+​4. sudo hping3 -c 3 [www.facebook.com](https://www.facebook.com) — Sends a total of 3 packets to the target.
+​5. sudo hping3 --scan 20-100 -S [www.facebook.com](https://www.facebook.com) — Scans ports 20 through 100 using TCP SYN packets.
+​6. sudo hping3 -1 [www.google.com](https://www.google.com) — Sends ICMP Echo Request (ping) packets.
+​7. sudo hping3 -1 -p 80 [www.facebook.com](https://www.facebook.com) — Sends ICMP packets targeting port 80.
+​8. sudo hping3 -1 --flood [www.google.com](https://www.google.com) — Sends ICMP packets as fast as possible without waiting for replies.
+​9. sudo hping3 --traceroute --verbose -p 80 [www.google.com](https://www.google.com) — Performs a verbose TCP traceroute to port 80.
+​10. sudo hping3 -d 100 --destport 80 [www.google.com](https://www.google.com) — Sends packets with a 100-byte data payload to destination port 80.
+
+EXP 5-NMAP
+
+​A free and open-source utility for network exploration and security auditing.
+​Uses raw IP packets to identify available hosts, running services (application name & version), OS versions, and firewalls/packet filters.
+​Used by administrators for network inventory, service upgrade schedules, and uptime monitoring.
+​Designed to rapidly scan large networks as well as single hosts.
+​Cross-platform (runs on Linux, Windows, and macOS) with both a command-line interface and a GUI
+
+​1. nmap -F 192.168.1.10 — Performs a fast scan (scans the top 100 most common ports).
+​2. nmap -p 80 [www.google.com](https://www.google.com) — Scans port 80 (HTTP) on the target domain.
+​3. nmap -sn [www.google.com](https://www.google.com) — Performs a ping scan (host discovery only, without port scanning; written as -p sn in notes).
+​4. nmap -p 80 127.0.0.1 — Scans port 80 on the local machine (localhost).
+​5. nmap -p 80,443 127.0.0.1 — Scans multiple ports (80 and 443; separated by a comma in standard syntax) on the local machine.
+
+
+EXP 6- WORKING OF PASSWORD ATTACK TOOL JOHN THE RIPPER
+
+1. Install John the Ripper — sudo apt install john
+​2. Create a directory — mkdir xyz
+​3. List the files & directory — ls -l
+​4. Create a text file — echo "Hello vikash" > xyz/1.txt
+​5. Install zip utility — sudo apt install zip
+​6. Create encrypted ZIP — zip -er xyz.zip xyz
+​7. Extract ZIP hash info — zip2john xyz.zip > hash.txt
+​8. View hash information — cat hash.txt
+​9. Attempt password recovery — john hash.txt
+
+
+EXP7- WIRESHARK
+
+Wireshark (At least one & half page theory)
+​It is a network protocol analyzer or an application that captures packets from a network connection, such as from a computer to your home office.
+​Most often used packet sniffer in the world.
+​It does:
+​Packet capture
+​Filtering
+​Visualization
+​Use:
+​Used to identify more complex issues, such as a network experiencing too many retransmissions.
+​It identifies specific retransmission issues.
+​Q. How to capture the packets using Wireshark?
+​Open installed Wireshark in the system.
+​Start scanning, then
+​Open Acunetix, login with your username and password.
+​Go back to Wireshark & stop, then filter the tab "http" — POST login packet.
+
+Exp8- SNORT 
+SNORT
+​Software & Hardware Requirements
+​1. Kali Linux or Ubuntu
+​2. Snort 3 installed
+​3. Terminal access
+​4. An active network interface (eth0)
+​5. A second lab system is optional for generating test traffic
+​Intro
+​Snort is an open-source Network Intrusion Detection & Prevention System (NIDS/NIPS).
+​It monitors network packets and can generate alerts when traffic matches rules.
+​Uses of Snort
+​Monitor network traffic
+​Detect traffic patterns
+​Generate alerts for selected packets
+​Analyze previously captured packet files
+​Commands
+​1. snort -V — Check version
+​2. ip addr — Identify the network interface
+​3. ip -br addr — Identify the network interface (brief format)
+​4. sudo snort -T -c /etc/snort/snort.lua — Test Snort configuration
+​5. sudo snort -c /etc/snort/snort.lua -i eth0 — Monitor live network traffic
+​6. sudo snort -c /etc/snort/snort.lua -i eth0 -A alert_fast — Display fast alerts
+​7. ping -c 4 8.8.8.8 — Test connectivity
+​8. ip route — Check routing
+​9. ip link show — Show your network interface
